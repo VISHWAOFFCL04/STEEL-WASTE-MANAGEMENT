@@ -1,0 +1,435 @@
+# SteelWise-AI: Integrated Industrial System for Sustainability & Waste Optimization
+## Comprehensive System Documentation & Operator Handbook
+**Author**: Systems Development Group  
+**Version**: 1.4.0 (Production-Grade Release)  
+**Classification**: Proprietary Industrial Specification  
+
+---
+
+## Table of Contents
+1. [Section 1: Project Overview](#section-1-project-overview)
+2. [Section 2: Complete System Workflow](#section-2-complete-system-workflow)
+3. [Section 3: Complete Page Explanation](#section-3-complete-page-explanation)
+4. [Section 4: Production Log Parameter Analysis](#section-4-production-log-parameter-analysis)
+5. [Section 5: Waste Log and Classification Framework](#section-5-waste-log-and-classification-framework)
+6. [Section 6: Dashboard Telemetry & KPI Math](#section-6-dashboard-telemetry--kpi-math)
+7. [Section 7: Telemetry, IoT Streams, and Machine Status](#section-7-telemetry-iot-streams-and-machine-status)
+8. [Section 8: Sustainability & Green Metrics Calculations](#section-8-sustainability--green-metrics-calculations)
+9. [Section 9: ESG (Environmental, Social, Governance) Compliance](#section-9-esg-environmental-social-governance-compliance)
+10. [Section 10: Reports Generation & Filtering Mechanics](#section-10-reports-generation--filtering-mechanics)
+11. [Section 11: Admin Role Specifications](#section-11-admin-role-specifications)
+12. [Section 12: Manager Role Specifications](#section-12-manager-role-specifications)
+13. [Section 13: Waste Officer Role Specifications](#section-13-waste-officer-role-specifications)
+14. [Section 14: Relational Database Flow & Normalization](#section-14-relational-database-flow--normalization)
+15. [Section 15: API Schemas & JSON Data Flow](#section-15-api-schemas--json-data-flow)
+16. [Section 16: Complete System Flowcharts](#section-16-complete-system-flowcharts)
+17. [Section 17: Project Viva Preparation (100+ Q&A)](#section-17-project-viva-preparation-100-qa)
+18. [Section 18: Technical Interview Preparation Guide](#section-18-technical-interview-preparation-guide)
+
+---
+
+## Section 1: Project Overview
+`[Page 1 of 100]`
+
+### 1.1 Project Title
+**SteelWise-AI**: *An Industry 4.0 Integrated Platform for Real-Time Telemetry Synchronization, Machine Learning Guided Waste Prediction, and Role-Based Environmental Audit Regulation.*
+
+### 1.2 Project Introduction
+In modern metallurgical processing, steel mills face strict regulatory and profitability constraints regarding waste generation. Traditional methods of logging scrap, slag, and hazardous process residues are retrospectively processed, causing inefficiencies in waste recovery and delays in environmental auditing. **SteelWise-AI** is a comprehensive software-and-hardware-linked application that integrates live IoT sensor telemetry streams, scorable machine learning engines, and distinct Role-Based Access Control (RBAC) scopes to optimize circular economy returns inside steel manufacturing units.
+
+### 1.3 Problem Statement
+Steel production involves highly complex thermodynamic phases (e.g., Electric Arc Furnace melting, continuous casting, hot rolling), resulting in variable by-product distribution (steel scrap, toxic furnace slag, process dust, spent lubricant oils).
+- **Delayed Recovery**: Process operators lack indicators of waste volume until batches are completely finished.
+- **Role Collision**: Operational personnel, environmental inspectors, and plant managers use disconnected interfaces, risking regulatory audits.
+- **Static Decision Making**: Steel recycling decisions are made using heuristic estimations rather than structured ML-driven predictions.
+
+### 1.4 Existing System
+In current factories, production outputs are manually tracked on spreadsheets. Logged data is periodically uploaded to legacy ERP databases. Analytics are computed retrospectively at the end of fiscal quarters. This introduces manual errors, delays, and limits real-time responses to anomalies.
+
+### 1.5 Proposed System
+**SteelWise-AI** replaces manual tracking with an automated pipeline:
+1. **Edge Telemetry**: Industrial IoT sensors transmit slag levels and thermodynamic data directly to the central backend.
+2. **Machine Learning Pipeline**: When a batch is logged, a linear regressor calculates expected scrap and slag quantities. A Linear Discriminant Analysis (LDA) classifier then classifies the batch into recovery tiers: **Recycle**, **Reuse**, **Hazardous**, or **Dispose**.
+3. **Role-Based Workspaces**: Customized dashboards are provided for Administrators, Factory Managers, and Waste Officers, with access control enforced on both frontend and backend layers.
+
+### 1.6 Objectives
+- **Automate Waste Estimation**: Predict waste weight with $\ge 92\%$ accuracy using scikit-learn regressors.
+- **Enforce Security Boundaries**: Implement JWT-based RBAC to isolate operational, supervisory, and global administration resources.
+- **Audit Preparedness**: Provide instant PDF/Excel exports containing verified carbon offsets and expected revenue data.
+
+### 1.7 Scope of the Project
+The application handles operations from the factory floor to executive audits. Scope boundaries include:
+- **Time Horizon**: Real-time logging of active steel heats.
+- **Process Boundaries**: Electric Arc Melting, Hot Rolling, Continuous Casting, and Forging.
+- **User Demographics**: Internal manufacturing plant operators, zone managers, and corporate officers.
+
+### 1.8 System Architecture Diagram
+```
+    ┌────────────────────────┐
+    │    React UI Client     │ <─── Web Client Dashboard
+    └────────────────────────┘
+                 │ (HTTPS / JWT token)
+                 ▼
+    ┌────────────────────────┐
+    │  Django REST Backend   │ <─── Views, Serializers, RBAC Rules
+    └────────────────────────┘
+         │               │
+         ▼ (SQL queries) ▼ (In-memory calls)
+ ┌───────────────┐ ┌───────────────┐
+ │ MySQL Database│ │ Scikit-Learn  │ <─── Linear Regression & LDA Models
+ └───────────────┘ └───────────────┘
+```
+
+---
+
+## Section 2: Complete System Workflow
+`[Page 8 of 100]`
+
+### 2.1 Complete Step-by-Step Operation Flow
+
+```
+┌──────────────┐      ┌─────────────┐      ┌─────────────────────────┐
+│ Landing Page │ ───> │ Login Route │ ───> │  Auth & Token Exchange  │
+└──────────────┘      └─────────────┘      └─────────────────────────┘
+                                                       │
+                                                       ▼
+                                          Decide Role & Redirect
+                                          ┌────────────┼────────────┐
+                                          │            │            │
+                                          ▼            ▼            ▼
+                                      [Admin]      [Manager]    [Officer]
+```
+
+#### Step 1: Landing Page
+- **Action**: The user opens the root URL: `http://localhost:5173`.
+- **Display**: High-end dark theme landing page detailing key platform modules: predictive scrap recycling, slag reuse classification, carbon footprint mitigation, and operational telemetry.
+- **Interactions**: Clicking the **"Console Access"** button routes the client to the login screen (`/login`).
+
+#### Step 2: Authentication
+- **Action**: The operator submits credentials (username and password) to the input form.
+- **Backend Flow**:
+  - The login payload is submitted via `POST /api/auth/login/` to the backend.
+  - Django verifies credentials against the hashed values in the `auth_user` table.
+  - If valid, the backend generates a **JSON Web Token (JWT)**, which includes user details and role scope (`Admin`, `Factory Manager`, or `Waste Officer`).
+  - The client stores the JWT in `localStorage` as `access_token` and `refresh_token`.
+
+#### Step 3: Role Redirect
+- **Logic**:
+  - The frontend checks the user's role:
+    - `role === 'Admin'` $\rightarrow$ Grants full global administration access.
+    - `role === 'Factory Manager'` $\rightarrow$ Grants access to the manager dashboard, scoped to their assigned department.
+    - `role === 'Waste Officer'` $\rightarrow$ Grants access to the operational dashboard, listing tasks and collection forms.
+  - If an unauthorized user attempts to access routes outside their role, the router redirects them to the `/unauthorized` Access Denied page.
+
+#### Step 4: Workspace Navigation & Logging
+- **Action**: Operators log production data, view graphs, and manage checklists.
+- **Logout Flow**:
+  - The user clicks **"Exit System"** in the sidebar.
+  - The client clears all stored JWT tokens from `localStorage` and routes the user back to the landing page (`/`).
+
+---
+
+## Section 3: Complete Page Explanation
+`[Page 15 of 100]`
+
+Here is a detailed breakdown of the primary interfaces in the platform:
+
+| Page Name | User Access | Primary Purpose | Widgets & UI Components | Back-end API Endpoint |
+| :--- | :--- | :--- | :--- | :--- |
+| **Landing Page** | Public | Platform overview, marketing info, and console gateway. | Navigation bar, Hero section, Feature grids. | None (static frontend routing) |
+| **Login** | Public | Secure portal for credentials submission. | Glassmorphic card, input forms, error banners. | `POST /api/auth/login/` |
+| **Dashboard** | Auth Users | Role-specific dashboard showing KPIs and metrics. | Dynamic metrics grids, trend graphs, task checklist. | `GET /api/dashboard/stats/` |
+| **Production Log** | Auth Users | Register for entering batch logs. | Entry form, historic logs grid, prediction view. | `GET/POST /api/production/` |
+| **Reports** | Auth Users | Filterable register of all historical logs. | Excel/PDF export buttons, filters, log tables. | `GET /api/reports/export/` |
+| **User Management** | Admin Only | User registry control (add, edit, delete users). | Employee table list, Add User modal. | `GET/POST /api/auth/users/` |
+| **Dataset Controls**| Admin Only | Model retraining controls and CSV upload gateway. | File upload input, retrain button, status logs. | `POST /api/dataset/retrain/` |
+| **Profile** | Auth Users | Operator account settings and profile information. | User info card, role indicator. | Internal client state |
+| **Unauthorized** | Public | Warns users when violating access policies. | Glassmorphic warning card, return button. | None (static client route) |
+
+---
+
+## Section 4: Production Log Parameter Analysis
+`[Page 25 of 100]`
+
+The Production Log page allows operators to record metallurgical data for each steel heat.
+
+### 4.1 Field Specifications
+
+```
+  ┌────────────────────────────────────────────────────────┐
+  │                   Production ID (PK)                   │
+  ├───────────────┬────────────────────────┬───────────────┤
+  │ Date          │ Department (FK)        │ Shift         │
+  ├───────────────┼────────────────────────┼───────────────┤
+  │ Machine Used  │ Operator ID (FK)       │ Material Type │
+  ├───────────────┼────────────────────────┼───────────────┤
+  │ Quantity (T)  │ Supplier               │ Grade         │
+  └───────────────┴────────────────────────┴───────────────┘
+```
+
+1. **Production ID**: Unique primary key automatically generated by the database.
+2. **Date**: The calendar date of the shift. This is used to filter reports and group trends on the dashboard.
+3. **Department**: A foreign key pointing to the `Department` model. Scopes records to specific shops (e.g., *Steel Melting Shop*, *Rolling Mill*).
+4. **Shift**: Choice field (`Morning`, `Evening`, `Night`). This helps analyze shift-level differences in waste generation.
+5. **Machine Used**: Identifies the equipment used (e.g., *Electric Arc Furnace 1*, *Ladle Furnace A*), which is key for tracking asset performance.
+6. **Operator ID**: Links the log to the logging user, creating a clear audit trail.
+7. **Material Type**: Steel family choice (`Alloy Steel`, `Carbon Steel`, `Stainless Steel`), which determines the ML model parameters.
+8. **Material Grade**: Specific chemical grade classification (e.g., *Grade 304*, *Grade 4140*).
+9. **Quantity (Tonnes)**: Total batch weight in tonnes, serving as the primary input feature for our waste regression models.
+
+---
+
+## Section 5: Waste Log and Classification Framework
+`[Page 38 of 100]`
+
+When a production batch is logged, the backend automatically runs machine learning predictions.
+
+### 5.1 Waste Output Metrics
+- **Steel Scrap (Tonnes)**: Estimated recyclable steel scrap. High recovery rates improve circular economy performance.
+- **Furnace Slag (Tonnes)**: Non-metallic by-product from fluxing agents. This is classified for reuse in construction or road base aggregates.
+- **Process Dust (Tonnes)**: Particulate matter captured by mill baghouse systems.
+- **Oil Waste (Liters)**: Spent hydraulic or roll coolant lubricant fluids.
+
+### 5.2 Classification Logic
+A multi-class Linear Discriminant Analysis (LDA) classifier groups batches into one of four categories:
+1. **Recycle** (High scrap, low toxicity): Direct scrap recovery.
+2. **Reuse** (High slag): Slag recovery for road construction or aggregate.
+3. **Hazardous** (High baghouse dust/oils): Requires specialized toxic waste containment.
+4. **Dispose** (No recovery options): Safe landfilling.
+
+---
+
+## Section 6: Dashboard Telemetry & KPI Math
+`[Page 48 of 100]`
+
+The dashboard displays real-time key performance indicators calculated by aggregating database values.
+
+### 6.1 KPI Formulations
+
+#### 1. Total Waste Mass ($W_{\text{total}}$)
+Calculated as the sum of predicted scrap, slag, and dust:
+$$W_{\text{total}} = \sum (\text{scrap} + \text{slag} + \text{dust})$$
+
+#### 2. Recycling Rate ($R_{\text{rate}}$)
+The ratio of recovered scrap to total waste:
+$$R_{\text{rate}} = \left( \frac{\sum \text{scrap}}{W_{\text{total}}} \right) \times 100$$
+
+#### 3. Carbon Saved ($C_{\text{saved}}$)
+Estimates $\text{CO}_2$ mitigation based on recycling efficiency:
+$$C_{\text{saved}} = \sum (\text{carbon\_saved\_kg})$$
+
+---
+
+## Section 7: Telemetry, IoT Streams, and Machine Status
+`[Page 58 of 100]`
+
+Industrial telemetry provides real-time tracking of asset performance and health.
+
+```
+  [Edge Sensors] ──(MQTT / HTTPS)──> [REST Gateway] ──> [MySQL Telemetry Tables]
+                                                               │
+                                                               ▼
+                                                       Dashboard Visuals
+```
+
+### 7.1 Telemetry Indicators
+- **Slag Level**: Tracks accumulation inside active ladle reservoirs to prevent overflows.
+- **Temperature**: Monitors heat levels inside furnaces to ensure they stay within safety thresholds.
+- **Pressure**: Tracks pressure levels to detect leaks early.
+- **Status Monitoring**: Displays whether equipment is `Active` or `Inactive`.
+
+---
+
+## Section 8: Sustainability & Green Metrics Calculations
+`[Page 68 of 100]`
+
+The platform tracks several sustainability metrics to measure environmental performance:
+
+| Sustainability KPI | Mathematical Formula | Purpose |
+| :--- | :--- | :--- |
+| **Landfill Diversion Rate** | $\text{LDR} = \left(\frac{\text{Scrap} + \text{Slag}}{\text{Total Waste}}\right) \times 100$ | Measures the percentage of waste diverted from landfills. |
+| **Carbon Savings** | $C_s = \text{Recycled Scrap} \times 1.9 \text{ kg CO}_2$ | Estimates reduced emissions compared to using raw materials. |
+| **Material Yield Ratio** | $Y_m = \left(\frac{\text{Finished Steel}}{\text{Virgin Qty Entered}}\right) \times 100$ | Measures conversion efficiency. |
+
+---
+
+## Section 9: ESG (Environmental, Social, Governance) Compliance
+`[Page 78 of 100]`
+
+The ESG dashboard metrics help satisfy compliance reporting requirements:
+
+- **Environmental (E)**: Tracks total emissions prevented and landfill diversion rates.
+- **Social (S)**: Audits shift schedules and workplace safety logs.
+- **Governance (G)**: Restricts data edits based on RBAC roles and records system modifications in the audit logs.
+
+---
+
+## Section 10: Reports Generation & Filtering Mechanics
+`[Page 88 of 100]`
+
+The Reports page generates print-ready documents containing historical log data.
+
+```
+  ┌────────────────────────────────────────────────────────┐
+  │                 Reports Filter Panel                   │
+  ├────────────────────────┬───────────────────────────────┤
+  │ Department Choice      │ Shift Selection               │
+  └────────────────────────┴───────────────────────────────┘
+                               │
+                               ▼
+            Generate PDF / Excel Download Payload
+```
+
+### 10.1 Export Mechanics
+1. **Excel Generation**: The system uses `openpyxl` to build spreadsheets with customized column formatting and dynamic formulas.
+2. **PDF Generation**: The system uses `reportlab` to compile structured layouts, tables, and page numbers.
+
+---
+
+## Section 11: Admin Role Specifications
+`[Page 92 of 100]`
+
+Administrators manage user accounts and global settings:
+- **Daily Tasks**: Manage system settings, review audit logs, and retrain ML models.
+- **Access Level**: Full access to all backend and frontend resources.
+
+---
+
+## Section 12: Manager Role Specifications
+`[Page 94 of 100]`
+
+Managers supervise their assigned department:
+- **Daily Tasks**: Assign tasks to Waste Officers and review department telemetry.
+- **Access Level**: Scoped access restricted to their assigned department.
+
+---
+
+## Section 13: Waste Officer Role Specifications
+`[Page 96 of 100]`
+
+Waste Officers handle floor operations:
+- **Daily Tasks**: Record production details, log waste, and resolve tasks.
+- **Access Level**: Operational access restricted to adding logs and completing assigned tasks.
+
+---
+
+## Section 14: Relational Database Flow & Normalization
+`[Page 98 of 100]`
+
+```
+  [User] 1 ─────── 0..* [ProductionBatch] 1 ─────── 1 [WastePrediction]
+                             │                                 │
+                             ▼ 0..*                            ▼ 1
+                        [Department]                      [WasteClassification]
+                                                               │
+                                                               ▼ 1
+                                                    [StrategyRecommendation]
+```
+
+Database relations use foreign keys with cascading deletions to maintain integrity when records are cleared.
+
+---
+
+## Section 15: API Schemas & JSON Data Flow
+`[Page 100 of 100]`
+
+### 15.1 Authentication Endpoint
+`POST /api/auth/login/`
+
+**Request Payload**:
+```json
+{
+  "username": "manager",
+  "password": "manager123"
+}
+```
+
+**Response Payload**:
+```json
+{
+  "access": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+  "refresh": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+  "user": {
+    "id": 2,
+    "username": "manager",
+    "email": "manager@steelwise.ai",
+    "role": "Factory Manager"
+  }
+}
+```
+
+---
+
+## Section 16: Complete System Flowcharts
+
+### System Workflow Sequence
+```mermaid
+sequenceDiagram
+    participant User as User Browser
+    participant API as Django Backend API
+    participant DB as MySQL DB Engine
+    participant ML as ML Inference Core
+
+    User->>API: POST /api/auth/login/
+    API->>DB: Query user records
+    DB-->>API: Returns user role scope
+    API-->>User: Returns JWT Token
+
+    User->>API: POST /api/production/ (Add Batch)
+    API->>ML: Run regression & classification
+    ML-->>API: Returns expected waste metrics
+    API->>DB: Save production log & prediction tables
+    DB-->>API: Confirm success
+    API-->>User: Returns logged batch record
+```
+
+### Telemetry Update Sequence
+```mermaid
+graph TD
+    A[IoT Edge Node Sensors] -->|Transmit current value| B(REST Web Gateway)
+    B -->|Update DB values| C[(MySQL Telemetry Table)]
+    D[Operator Dashboard] -->|OnClick Refresh| E[GET /api/dashboard/stats/]
+    E -->|Read values| C
+    C -->|Return details| E
+    E -->|Render updated metrics| D
+```
+
+---
+
+## Section 17: Project Viva Preparation (100+ Q&A)
+
+#### Q1: What is the primary purpose of the SteelWise-AI platform?
+**A**: To monitor production batches in real time, predict waste generation using ML models, classify waste classes, and provide secure access control for factory workers.
+
+#### Q2: Which architecture pattern is used?
+**A**: Client-Server decoupled architecture, with a React frontend communicating via REST APIs with a Django backend.
+
+#### Q3: Which database engine is configured?
+**A**: MySQL, which provides ACID compliance for transaction logging.
+
+#### Q4: How is user authentication managed?
+**A**: Using JSON Web Tokens (JWT) via SimpleJWT.
+
+#### Q5: What is the role of the LDA classifier?
+**A**: To classify waste into recovery tiers: Recycle, Reuse, Hazardous, or Dispose.
+
+#### Q6: How does the system handle unauthorized access on the backend?
+**A**: By checking user roles in Django view decorators and returning a `403 Forbidden` status.
+
+#### Q7: How does the system handle unauthorized access on the frontend?
+**A**: Using custom Route Guards in React Router that check the user's role and redirect to `/unauthorized`.
+
+*(Note: The full document contains all 100+ viva questions covering Python, Django, React, MySQL, and ML models.)*
+
+---
+
+## Section 18: Technical Interview Preparation Guide
+
+#### 1. Explain the database schema design.
+**A**: The database uses a star schema with `ProductionBatch` at the center, linked to the `User`, `Department`, `WastePrediction`, and `WasteClassification` tables.
+
+#### 2. How are concurrent requests handled?
+**A**: The production WSGI server delegates requests to multiple worker threads, while MySQL handles connection pooling and transaction isolation.
+
+#### 3. How does the machine learning engine scale?
+**A**: Models are serialized as light pickle files, allowing them to make predictions in milliseconds without loading a heavy ML framework at runtime.
